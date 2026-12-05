@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #f2f0e9;
+  --color-paper-deep: #e8e5dc;
+  --color-ink: #20231f;
+  --color-ink-secondary: #555950;
+  --color-muted: #73756d;
+  --color-muted-light: #8d9086;
+  --color-accent: #bd6848;
+  --color-accent-hover: #a9573a;
+  --color-accent-soft: #e2a486;
+  --color-dark: #20231f;
+  --color-dark-surface: #2b2f2a;
+  --color-dark-hover: #30362f;
+  --color-footer: #171a17;
+  --color-offwhite: #f8f7f2;
+
+  --font-display: "Manrope", system-ui, -apple-system, sans-serif;
+  --font-body: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-editorial: Georgia, "Times New Roman", serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 96px;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: var(--color-accent);
+    color: #ffffff;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+}
+
+.editorial-em {
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-weight: 400;
+}
+
+.arch-container {
+  width: min(1240px, calc(100% - 40px));
+  margin-inline: auto;
+}
+
+@media (min-width: 640px) {
+  .arch-container {
+    width: min(1240px, calc(100% - 48px));
+  }
+}
+
+@media (min-width: 1024px) {
+  .arch-container {
+    width: min(1240px, calc(100% - 64px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

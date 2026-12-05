@@ -1,0 +1,13 @@
+#:schema node_modules/wrangler/config-schema.json
+name = "lecsebo-kft"
+compatibility_date = "2026-01-01"
+compatibility_flags = ["nodejs_compat"]
+pages_build_output_dir = "dist"
+
+[vars]
+# Non-secret defaults (override in Cloudflare Pages dashboard if needed)
+CONTACT_TO_EMAIL = "lecsebokft@gmail.com"
+# Once your custom domain is verified in Resend, update CONTACT_FROM_EMAIL
+# e.g. "Lecsebo Kft. <ajanlat@lecsebo.hu>" and optionally enable SEND_AUTO_REPLY = "true"
+CONTACT_FROM_EMAIL = "Lecsebo Kft. Weboldal <onboarding@resend.dev>"
+SEND_AUTO_REPLY = "false"

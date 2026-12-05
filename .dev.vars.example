@@ -1,0 +1,16 @@
+# Copy this file to `.dev.vars` for local development with Vite or Wrangler.
+# Never commit `.dev.vars` to version control.
+
+# 1. Get your API key from https://resend.com/api-keys
+RESEND_API_KEY=re_xxxxxxxxxxxxxxxxxxxxxxxxx
+
+# 2. Destination inbox that receives quote inquiries
+CONTACT_TO_EMAIL=lecsebokft@gmail.com
+
+# 3. Sender address (use `onboarding@resend.dev` for testing;
+#    switch to your verified domain e.g. `Lecsebo Kft. <ajanlat@lecsebo.hu>` for production)
+CONTACT_FROM_EMAIL=Lecsebo Kft. Weboldal <onboarding@resend.dev>
+
+# 4. Set to "true" ONLY after verifying your own domain in Resend
+#    so visitors also receive an automatic Hungarian confirmation email.
+SEND_AUTO_REPLY=false

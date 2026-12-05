@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+.vercel
+.wrangler/
+
+# Local secrets & environment variables
+.dev.vars
+.env
+.env.local
+.env.*.local
+
+# Logs & caches
+npm-debug.log*
+*.tsbuildinfo
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
