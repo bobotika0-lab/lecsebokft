@@ -64,6 +64,38 @@
   margin-inline: auto;
 }
 
+.arch-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 0;
+  background-color: var(--color-dark);
+  border: 2px solid var(--color-accent);
+  cursor: pointer;
+  transition: transform 150ms ease, background-color 150ms ease;
+}
+
+.arch-range::-webkit-slider-thumb:hover {
+  background-color: var(--color-accent);
+  transform: scale(1.08);
+}
+
+.arch-range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 0;
+  background-color: var(--color-dark);
+  border: 2px solid var(--color-accent);
+  cursor: pointer;
+  transition: transform 150ms ease, background-color 150ms ease;
+}
+
+.arch-range::-moz-range-thumb:hover {
+  background-color: var(--color-accent);
+  transform: scale(1.08);
+}
+
 @media (min-width: 640px) {
   .arch-container {
     width: min(1240px, calc(100% - 48px));

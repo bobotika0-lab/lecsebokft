@@ -94,6 +94,7 @@ export const COMPANY: CompanyConfig = {
 
 export const NAV_LINKS = [
   { href: '#szolgaltatasok', id: 'szolgaltatasok', label: 'Szolgáltatások' },
+  { href: '#kalkulator', id: 'kalkulator', label: 'Árkalkulátor' },
   { href: '#rolunk', id: 'rolunk', label: 'Rólunk' },
   { href: '#folyamat', id: 'folyamat', label: 'Hogyan dolgozunk' },
 ] as const;

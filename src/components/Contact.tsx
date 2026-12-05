@@ -26,6 +26,8 @@ import { ARCHITECTURAL_EASE, Eyebrow, Reveal } from './Reveal';
 interface ContactProps {
   preselectedService: ServiceOption | '';
   serviceSelectionTick: number;
+  prefilledMessage?: string;
+  prefilledMessageTick?: number;
   onOpenLegal: (docType: LegalDocType) => void;
 }
 
@@ -48,6 +50,8 @@ const INITIAL_VALUES: ContactFormValues = {
 export function Contact({
   preselectedService,
   serviceSelectionTick,
+  prefilledMessage = '',
+  prefilledMessageTick = 0,
   onOpenLegal,
 }: ContactProps) {
   const [values, setValues] = useState<ContactFormValues>(INITIAL_VALUES);
@@ -56,6 +60,7 @@ export function Contact({
     status: 'idle',
   });
   const [highlightService, setHighlightService] = useState(false);
+  const [highlightMessage, setHighlightMessage] = useState(false);
 
   useEffect(() => {
     if (!preselectedService || serviceSelectionTick === 0) return;
@@ -77,6 +82,27 @@ export function Contact({
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [preselectedService, serviceSelectionTick]);
+
+  useEffect(() => {
+    if (!prefilledMessage || prefilledMessageTick === 0) return;
+
+    setValues((prev) => ({ ...prev, message: prefilledMessage }));
+    setFieldErrors((prev) => {
+      if (!prev.message) return prev;
+      const next = { ...prev };
+      delete next.message;
+      return next;
+    });
+
+    if (submitState.status === 'success') {
+      setSubmitState({ status: 'idle' });
+    }
+
+    setHighlightMessage(true);
+    const timer = window.setTimeout(() => setHighlightMessage(false), 1800);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prefilledMessage, prefilledMessageTick]);
 
   const clearFieldError = (field: ContactFieldKey) => {
     setFieldErrors((prev) => {
@@ -513,10 +539,12 @@ export function Contact({
                           }));
                           clearFieldError('message');
                         }}
-                        className={`min-h-[96px] w-full resize-y border-0 border-b bg-transparent py-3 text-[13px] leading-[1.7] text-white placeholder:text-white/32 focus:outline-none disabled:opacity-60 ${
+                        className={`min-h-[96px] w-full resize-y border-0 border-b bg-transparent py-3 text-[13px] leading-[1.7] text-white placeholder:text-white/32 transition-colors focus:outline-none disabled:opacity-60 ${
                           fieldErrors.message
                             ? 'border-red-400'
-                            : 'border-white/20 focus:border-accent-soft'
+                            : highlightMessage
+                              ? 'border-accent-soft bg-accent/10 px-2'
+                              : 'border-white/20 focus:border-accent-soft'
                         }`}
                       />
                       {fieldErrors.message && (
