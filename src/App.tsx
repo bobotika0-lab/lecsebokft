@@ -48,11 +48,22 @@ export function App() {
     [scrollToContact],
   );
 
+  const handleCloseLegal = useCallback(() => {
+    setLegalDoc(null);
+  }, []);
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-paper text-ink">
+        <div id="top" className="-mt-px h-px w-full" aria-hidden="true" />
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:border focus:border-accent focus:bg-dark focus:px-4 focus:py-2.5 focus:text-[12px] focus:font-semibold focus:text-offwhite focus:shadow-lg"
+        >
+          Ugrás a tartalomhoz
+        </a>
         <Navbar />
-        <main>
+        <main id="main-content" tabIndex={-1} className="focus:outline-none">
           <Hero />
           <Intro />
           <Services onSelectServiceForQuote={handleSelectServiceForQuote} />
@@ -68,7 +79,7 @@ export function App() {
           />
         </main>
         <Footer onOpenLegal={setLegalDoc} />
-        <LegalModal docType={legalDoc} onClose={() => setLegalDoc(null)} />
+        <LegalModal docType={legalDoc} onClose={handleCloseLegal} />
       </div>
     </MotionConfig>
   );

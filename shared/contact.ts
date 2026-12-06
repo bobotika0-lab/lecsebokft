@@ -50,11 +50,37 @@ export interface ContactApiSuccess {
 export interface ContactApiError {
   ok: false;
   message: string;
-  code?: 'VALIDATION_ERROR' | 'MISSING_API_KEY' | 'EMAIL_FAILED' | 'BAD_REQUEST';
+  code?:
+    | 'VALIDATION_ERROR'
+    | 'MISSING_API_KEY'
+    | 'EMAIL_FAILED'
+    | 'BAD_REQUEST'
+    | 'PAYLOAD_TOO_LARGE';
   errors?: ContactFieldErrors;
 }
 
 export type ContactApiResponse = ContactApiSuccess | ContactApiError;
+
+export interface ContactValidationSuccess {
+  ok: true;
+  data: ValidatedContactPayload;
+}
+
+export interface ContactValidationFailure {
+  ok: false;
+  message: string;
+  errors: ContactFieldErrors;
+}
+
+export type ContactValidationResult =
+  | ContactValidationSuccess
+  | ContactValidationFailure;
+
+export function isContactValidationSuccess(
+  result: ContactValidationResult,
+): result is ContactValidationSuccess {
+  return result.ok === true;
+}
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE_PATTERN = /^[0-9+\-\s()./]{6,32}$/;
@@ -67,12 +93,8 @@ export function isValidServiceOption(value: string): value is ServiceOption {
   return (SERVICE_OPTIONS as readonly string[]).includes(value);
 }
 
-export function validateContactPayload(
-  raw: unknown,
-):
-  | { ok: true; data: ValidatedContactPayload }
-  | { ok: false; message: string; errors: ContactFieldErrors } {
-  if (!raw || typeof raw !== 'object') {
+export function validateContactPayload(raw: unknown): ContactValidationResult {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     return {
       ok: false,
       message: 'Érvénytelen kérésformátum. Kérjük, próbáld újra.',

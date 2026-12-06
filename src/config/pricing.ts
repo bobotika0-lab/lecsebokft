@@ -2,14 +2,28 @@ import type { ServiceOption } from '../../shared/contact';
 import type { ServiceIconId } from './company';
 
 /**
- * PLACEHOLDER / MINTAÁR KONFIGURÁCIÓ
- * ---------------------------------------------------------------------------
- * Az alábbi négyzetméterárak és szorzók tájékoztató jellegű mintaértékek.
- * A valós piaci / céges egységárak jóváhagyása után itt egyetlen helyen
- * frissíthetők a szolgáltatásokhoz tartozó minimum/maximum Ft/m² sávok.
+ * ============================================================================
+ * ÁRKALKULÁTOR KONFIGURÁCIÓ — PLACEHOLDER / MINTAÁRAK
+ * (PRICE CALCULATOR CONFIG — PLACEHOLDER / SAMPLE VALUES)
+ * ============================================================================
+ *
+ * Útmutató a későbbi éles árak beállításához (How to update with real prices):
+ * 1. Módosítsd az egyes szolgáltatások `minUnitPrice` és `maxUnitPrice` értékeit
+ *    (Ft / m², 1× standard alapon, anyaggal együtt értendő irányár-sáv).
+ * 2. Szükség esetén igazítsd a `LABOR_ONLY_MULTIPLIER` arányt (alapértelmezett:
+ *    0.55 = a „Csak munkadíj” opció a teljes ár 55%-ával számol).
+ * 3. Opcionálisan frissítsd a `defaultArea`, `minArea`, `maxArea`, `step` és
+ *    `presets` értékeket szolgáltatásonként.
+ *
+ * Minden számítás és megjelenítés ebből az egyetlen fájlból táplálkozik.
  */
 
-export type FinishTierId = 'alap' | 'standard' | 'premium';
+/**
+ * „Csak munkadíj” szorzó a teljes (anyag + munkadíj = 1.0) egységárhoz képest.
+ * Példa: 0.55 → 55% munkadíj-hányad.
+ */
+export const LABOR_ONLY_MULTIPLIER = 0.55;
+
 export type MaterialScopeId = 'teljes' | 'munkadij';
 
 export interface PricingServiceItem {
@@ -25,22 +39,16 @@ export interface PricingServiceItem {
   maxArea: number;
   step: number;
   presets: readonly [number, number, number, number];
-  /** Placeholder minimum egységár (Ft / m², Standard + Anyaggal együtt bázison) */
+  /** Placeholder minimum egységár (Ft / m², 1× standard, anyaggal együtt) */
   minUnitPrice: number;
-  /** Placeholder maximum egységár (Ft / m², Standard + Anyaggal együtt bázison) */
+  /** Placeholder maximum egységár (Ft / m², 1× standard, anyaggal együtt) */
   maxUnitPrice: number;
-}
-
-export interface FinishTierOption {
-  id: FinishTierId;
-  label: string;
-  note: string;
-  multiplier: number;
 }
 
 export interface MaterialScopeOption {
   id: MaterialScopeId;
   label: string;
+  badge: string;
   note: string;
   multiplier: number;
 }
@@ -48,7 +56,6 @@ export interface MaterialScopeOption {
 export interface PriceEstimate {
   service: PricingServiceItem;
   area: number;
-  tier: FinishTierOption;
   scope: MaterialScopeOption;
   unitMin: number;
   unitMax: number;
@@ -70,7 +77,7 @@ export const PRICING_SERVICES: readonly PricingServiceItem[] = [
     maxArea: 350,
     step: 5,
     presets: [80, 120, 160, 220],
-    // Placeholder mintaár: ~520 000–680 000 Ft/m²
+    // Placeholder mintaár: 520 000–680 000 Ft/m²
     minUnitPrice: 520_000,
     maxUnitPrice: 680_000,
   },
@@ -87,7 +94,7 @@ export const PRICING_SERVICES: readonly PricingServiceItem[] = [
     maxArea: 250,
     step: 5,
     presets: [40, 80, 120, 180],
-    // Placeholder mintaár: ~180 000–260 000 Ft/m²
+    // Placeholder mintaár: 180 000–260 000 Ft/m²
     minUnitPrice: 180_000,
     maxUnitPrice: 260_000,
   },
@@ -104,7 +111,7 @@ export const PRICING_SERVICES: readonly PricingServiceItem[] = [
     maxArea: 100,
     step: 1,
     presets: [15, 25, 40, 65],
-    // Placeholder mintaár: ~140 000–210 000 Ft/m²
+    // Placeholder mintaár: 140 000–210 000 Ft/m²
     minUnitPrice: 140_000,
     maxUnitPrice: 210_000,
   },
@@ -121,7 +128,7 @@ export const PRICING_SERVICES: readonly PricingServiceItem[] = [
     maxArea: 150,
     step: 5,
     presets: [20, 30, 50, 90],
-    // Placeholder mintaár: ~45 000–75 000 Ft/m²
+    // Placeholder mintaár: 45 000–75 000 Ft/m²
     minUnitPrice: 45_000,
     maxUnitPrice: 75_000,
   },
@@ -138,7 +145,7 @@ export const PRICING_SERVICES: readonly PricingServiceItem[] = [
     maxArea: 300,
     step: 5,
     presets: [30, 60, 100, 160],
-    // Placeholder mintaár: ~22 000–34 000 Ft/m²
+    // Placeholder mintaár: 22 000–34 000 Ft/m²
     minUnitPrice: 22_000,
     maxUnitPrice: 34_000,
   },
@@ -155,30 +162,9 @@ export const PRICING_SERVICES: readonly PricingServiceItem[] = [
     maxArea: 400,
     step: 5,
     presets: [80, 140, 200, 280],
-    // Placeholder mintaár: ~24 000–36 000 Ft/m²
+    // Placeholder mintaár: 24 000–36 000 Ft/m²
     minUnitPrice: 24_000,
     maxUnitPrice: 36_000,
-  },
-] as const;
-
-export const FINISH_TIERS: readonly FinishTierOption[] = [
-  {
-    id: 'alap',
-    label: 'Alap',
-    note: 'Költséghatékony műszaki tartalom',
-    multiplier: 0.9,
-  },
-  {
-    id: 'standard',
-    label: 'Standard',
-    note: 'Kiegyensúlyozott, korszerű kivitel',
-    multiplier: 1.0,
-  },
-  {
-    id: 'premium',
-    label: 'Prémium',
-    note: 'Emelt minőségű anyagok és részletek',
-    multiplier: 1.2,
   },
 ] as const;
 
@@ -186,19 +172,20 @@ export const MATERIAL_SCOPES: readonly MaterialScopeOption[] = [
   {
     id: 'teljes',
     label: 'Anyaggal együtt',
+    badge: 'Komplett',
     note: 'Anyagbeszerzés + teljes kivitelezés',
     multiplier: 1.0,
   },
   {
     id: 'munkadij',
     label: 'Csak munkadíj',
+    badge: 'Munkadíj',
     note: 'Megrendelő által biztosított anyaggal',
-    multiplier: 0.55,
+    multiplier: LABOR_ONLY_MULTIPLIER,
   },
 ] as const;
 
 export const DEFAULT_SERVICE_ID = PRICING_SERVICES[0].id;
-export const DEFAULT_TIER_ID: FinishTierId = 'standard';
 export const DEFAULT_SCOPE_ID: MaterialScopeId = 'teljes';
 
 const huNumberFormatter = new Intl.NumberFormat('hu-HU', {
@@ -225,14 +212,12 @@ function roundToNearest(value: number, increment: number): number {
 export function calculatePriceEstimate(
   service: PricingServiceItem,
   rawArea: number,
-  tier: FinishTierOption,
   scope: MaterialScopeOption,
 ): PriceEstimate {
   const area = clampArea(service, rawArea);
-  const combinedMultiplier = tier.multiplier * scope.multiplier;
 
-  const unitMin = roundToNearest(service.minUnitPrice * combinedMultiplier, 500);
-  const unitMax = roundToNearest(service.maxUnitPrice * combinedMultiplier, 500);
+  const unitMin = roundToNearest(service.minUnitPrice * scope.multiplier, 500);
+  const unitMax = roundToNearest(service.maxUnitPrice * scope.multiplier, 500);
 
   const totalMin = roundToNearest(unitMin * area, 10_000);
   const totalMax = roundToNearest(unitMax * area, 10_000);
@@ -240,7 +225,6 @@ export function calculatePriceEstimate(
   return {
     service,
     area,
-    tier,
     scope,
     unitMin,
     unitMax,
@@ -251,10 +235,9 @@ export function calculatePriceEstimate(
 
 export function buildEstimateMessage(estimate: PriceEstimate): string {
   return [
-    'Árkalkulátor alapján érdeklődöm az alábbi paraméterekkel:',
+    'Az árkalkulátor alapján érdeklődöm az alábbi paraméterekkel:',
     `• Munka típusa: ${estimate.service.formOption}`,
     `• Becsült méret: ${formatNumberHu(estimate.area)} ${estimate.service.unitLabel}`,
-    `• Kivitelezési szint: ${estimate.tier.label}`,
     `• Anyagellátás: ${estimate.scope.label}`,
     `• Tájékoztató irányár: ${formatHuf(estimate.totalMin)} – ${formatHuf(estimate.totalMax)}`,
     '',

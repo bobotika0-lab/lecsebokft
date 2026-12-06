@@ -1,39 +1,37 @@
 import {
   handleContactSubmission,
+  INVALID_JSON_BODY,
+  JSON_RESPONSE_HEADERS,
+  MAX_CONTACT_BODY_BYTES,
+  METHOD_NOT_ALLOWED_BODY,
+  PAYLOAD_TOO_LARGE_BODY,
+  readJsonBodyWithLimit,
   type ContactEnv,
 } from '../shared/contact-handler.js';
-
-const JSON_HEADERS = {
-  'Content-Type': 'application/json; charset=utf-8',
-  'Cache-Control': 'no-store',
-};
 
 export default {
   async fetch(request: Request): Promise<Response> {
     if (request.method !== 'POST') {
-      return new Response(
-        JSON.stringify({
-          ok: false,
-          code: 'BAD_REQUEST',
-          message: 'Ez a végpont kizárólag POST kéréseket fogad.',
-        }),
-        { status: 405, headers: { ...JSON_HEADERS, Allow: 'POST' } },
-      );
+      return new Response(JSON.stringify(METHOD_NOT_ALLOWED_BODY), {
+        status: 405,
+        headers: { ...JSON_RESPONSE_HEADERS, Allow: 'POST' },
+      });
     }
 
-    let payload: unknown;
+    const parsed = await readJsonBodyWithLimit(request, MAX_CONTACT_BODY_BYTES);
 
-    try {
-      payload = await request.json();
-    } catch {
-      return new Response(
-        JSON.stringify({
-          ok: false,
-          code: 'BAD_REQUEST',
-          message: 'Hibás kérésformátum (JSON szükséges).',
-        }),
-        { status: 400, headers: JSON_HEADERS },
-      );
+    if (parsed.status === 'too_large') {
+      return new Response(JSON.stringify(PAYLOAD_TOO_LARGE_BODY), {
+        status: 413,
+        headers: JSON_RESPONSE_HEADERS,
+      });
+    }
+
+    if (parsed.status !== 'ok') {
+      return new Response(JSON.stringify(INVALID_JSON_BODY), {
+        status: 400,
+        headers: JSON_RESPONSE_HEADERS,
+      });
     }
 
     const env: ContactEnv = {
@@ -43,11 +41,11 @@ export default {
       SEND_AUTO_REPLY: process.env.SEND_AUTO_REPLY,
     };
 
-    const result = await handleContactSubmission(payload, env);
+    const result = await handleContactSubmission(parsed.data, env);
 
     return new Response(JSON.stringify(result.body), {
       status: result.status,
-      headers: JSON_HEADERS,
+      headers: JSON_RESPONSE_HEADERS,
     });
   },
 };

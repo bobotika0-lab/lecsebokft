@@ -8,6 +8,8 @@ interface RevealProps {
   className?: string;
   delay?: number;
   y?: number;
+  duration?: number;
+  amount?: number | 'some' | 'all';
 }
 
 export function Reveal({
@@ -15,14 +17,16 @@ export function Reveal({
   className,
   delay = 0,
   y = 22,
+  duration = 0.7,
+  amount = 0.14,
 }: RevealProps) {
   return (
     <motion.div
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.14 }}
+      viewport={{ once: true, amount }}
       transition={{
-        duration: 0.7,
+        duration,
         delay,
         ease: ARCHITECTURAL_EASE,
       }}
@@ -47,10 +51,13 @@ export function Eyebrow({
   return (
     <p
       className={`flex items-center gap-2.5 text-[10px] font-bold uppercase tracking-[0.19em] ${
-        tone === 'light' ? 'text-white/70' : 'text-muted'
+        tone === 'light' ? 'text-white/78' : 'text-ink-secondary'
       } ${className}`}
     >
-      <span className="inline-block h-px w-[23px] shrink-0 bg-accent" />
+      <span
+        className="inline-block h-px w-[23px] shrink-0 bg-accent"
+        aria-hidden="true"
+      />
       <span>{children}</span>
     </p>
   );

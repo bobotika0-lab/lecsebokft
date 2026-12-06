@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { COMPANY, NAV_LINKS } from '../config/company';
@@ -9,6 +9,7 @@ export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('');
   const [scrolled, setScrolled] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   const { scrollYProgress } = useScroll();
   const smoothProgress = useSpring(scrollYProgress, {
@@ -18,40 +19,68 @@ export function Navbar() {
   });
 
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 24);
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+    let rafId = 0;
 
-  useEffect(() => {
-    const sections = NAV_LINKS.map((link) =>
-      document.getElementById(link.id),
-    ).filter((el): el is HTMLElement => el !== null);
+    const updateNavState = () => {
+      rafId = 0;
+      const scrollY = window.scrollY;
+      setScrolled(scrollY > 24);
 
-    if (sections.length === 0) return;
+      if (scrollY < 240) {
+        setActiveSection('');
+        return;
+      }
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
-          }
+      const triggerY = Math.min(window.innerHeight * 0.36, 300);
+      const contactEl = document.getElementById('kapcsolat');
+      const reachedBottom =
+        window.innerHeight + scrollY >=
+        document.documentElement.scrollHeight - 48;
+
+      if (
+        reachedBottom ||
+        (contactEl && contactEl.getBoundingClientRect().top <= triggerY)
+      ) {
+        setActiveSection('');
+        return;
+      }
+
+      let current = '';
+      for (const link of NAV_LINKS) {
+        const el = document.getElementById(link.id);
+        if (el && el.getBoundingClientRect().top <= triggerY) {
+          current = link.id;
         }
-      },
-      { rootMargin: '-32% 0px -55% 0px', threshold: 0.01 },
-    );
+      }
+      setActiveSection(current);
+    };
 
-    sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
+    const scheduleUpdate = () => {
+      if (rafId !== 0) return;
+      rafId = window.requestAnimationFrame(updateNavState);
+    };
+
+    updateNavState();
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate, { passive: true });
+    return () => {
+      if (rafId !== 0) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
+    };
   }, []);
 
   useEffect(() => {
     if (!menuOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setMenuOpen(false);
+      if (event.key === 'Escape') {
+        setMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
     };
     const onResize = () => {
       if (window.innerWidth >= 768) setMenuOpen(false);
@@ -59,6 +88,7 @@ export function Navbar() {
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('resize', onResize);
     return () => {
+      document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('resize', onResize);
     };
@@ -66,7 +96,7 @@ export function Navbar() {
 
   return (
     <>
-      <div className="h-8 bg-dark text-[9px] uppercase tracking-[0.12em] text-white/75 sm:h-9 sm:text-[10px]">
+      <div className="h-8 bg-dark text-[9px] uppercase tracking-[0.12em] text-white/80 sm:h-9 sm:text-[10px]">
         <div className="arch-container flex h-full items-center gap-2 sm:gap-2.5">
           <span
             className="h-[5px] w-[5px] shrink-0 rounded-full bg-accent"
@@ -79,9 +109,7 @@ export function Navbar() {
             href="#kapcsolat"
             className="ml-auto inline-flex shrink-0 items-center gap-1.5 text-offwhite transition-colors duration-200 hover:text-accent-soft"
           >
-            <span className="hidden xs:inline sm:inline">
-              Beszéljünk a terveidről
-            </span>
+            <span className="hidden sm:inline">Beszéljünk a terveidről</span>
             <span className="sm:hidden">Ajánlatkérés</span>
             <ArrowUpRight
               className="h-3.5 w-3.5 text-accent-soft"
@@ -93,7 +121,6 @@ export function Navbar() {
       </div>
 
       <header
-        id="top"
         className={`sticky top-0 z-30 h-[70px] border-b transition-colors duration-300 md:h-[82px] ${
           scrolled
             ? 'border-ink/12 bg-paper/95 backdrop-blur-md'
@@ -113,6 +140,7 @@ export function Navbar() {
                 <a
                   key={link.id}
                   href={link.href}
+                  aria-current={isActive ? 'location' : undefined}
                   className={`relative py-1 transition-colors duration-200 ${
                     isActive
                       ? 'text-accent'
@@ -145,6 +173,7 @@ export function Navbar() {
           </nav>
 
           <button
+            ref={menuButtonRef}
             type="button"
             onClick={() => setMenuOpen((open) => !open)}
             aria-label={menuOpen ? 'Menü bezárása' : 'Menü megnyitása'}
@@ -153,9 +182,17 @@ export function Navbar() {
             className="grid h-[42px] w-[42px] cursor-pointer place-items-center border border-ink/16 bg-transparent text-ink transition-colors hover:border-ink md:hidden"
           >
             {menuOpen ? (
-              <X className="h-[18px] w-[18px]" strokeWidth={1.6} />
+              <X
+                className="h-[18px] w-[18px]"
+                strokeWidth={1.6}
+                aria-hidden="true"
+              />
             ) : (
-              <Menu className="h-[18px] w-[18px]" strokeWidth={1.6} />
+              <Menu
+                className="h-[18px] w-[18px]"
+                strokeWidth={1.6}
+                aria-hidden="true"
+              />
             )}
           </button>
         </div>
@@ -176,7 +213,7 @@ export function Navbar() {
                 transition={{ duration: 0.2 }}
                 onClick={() => setMenuOpen(false)}
                 aria-hidden="true"
-                className="fixed inset-x-0 top-[102px] bottom-0 z-20 bg-dark/45 backdrop-blur-[2px] md:hidden"
+                className="absolute inset-x-0 top-full z-20 h-[100dvh] bg-dark/45 backdrop-blur-[2px] md:hidden"
               />
               <motion.nav
                 id="mobile-nav"
@@ -185,23 +222,27 @@ export function Navbar() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.22, ease: ARCHITECTURAL_EASE }}
-                className="absolute inset-x-0 top-[70px] z-30 border-b border-ink/16 bg-paper px-5 pt-2 pb-6 shadow-xl md:hidden"
+                className="absolute inset-x-0 top-full z-30 border-b border-ink/16 bg-paper px-5 pt-2 pb-6 shadow-xl md:hidden"
               >
                 <div className="flex flex-col">
-                  {NAV_LINKS.map((link) => (
-                    <a
-                      key={link.id}
-                      href={link.href}
-                      onClick={() => setMenuOpen(false)}
-                      className={`border-b border-ink/12 py-4 text-[14px] font-semibold transition-colors ${
-                        activeSection === link.id
-                          ? 'text-accent'
-                          : 'text-ink-secondary hover:text-accent'
-                      }`}
-                    >
-                      {link.label}
-                    </a>
-                  ))}
+                  {NAV_LINKS.map((link) => {
+                    const isActive = activeSection === link.id;
+                    return (
+                      <a
+                        key={link.id}
+                        href={link.href}
+                        aria-current={isActive ? 'location' : undefined}
+                        onClick={() => setMenuOpen(false)}
+                        className={`border-b border-ink/12 py-4 text-[14px] font-semibold transition-colors ${
+                          isActive
+                            ? 'text-accent'
+                            : 'text-ink-secondary hover:text-accent'
+                        }`}
+                      >
+                        {link.label}
+                      </a>
+                    );
+                  })}
 
                   <a
                     href="#kapcsolat"

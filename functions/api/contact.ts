@@ -1,45 +1,46 @@
 import type { PagesFunction } from '@cloudflare/workers-types';
 import {
   handleContactSubmission,
+  INVALID_JSON_BODY,
+  JSON_RESPONSE_HEADERS,
+  MAX_CONTACT_BODY_BYTES,
+  METHOD_NOT_ALLOWED_BODY,
+  PAYLOAD_TOO_LARGE_BODY,
+  readJsonBodyWithLimit,
   type ContactEnv,
 } from '../../shared/contact-handler';
 
-const JSON_HEADERS = {
-  'Content-Type': 'application/json; charset=utf-8',
-  'Cache-Control': 'no-store',
-};
-
 export const onRequestPost: PagesFunction<ContactEnv> = async (context) => {
-  let payload: unknown;
+  const parsed = await readJsonBodyWithLimit(
+    context.request,
+    MAX_CONTACT_BODY_BYTES,
+  );
 
-  try {
-    payload = await context.request.json();
-  } catch {
-    return new Response(
-      JSON.stringify({
-        ok: false,
-        code: 'BAD_REQUEST',
-        message: 'Hibás kérésformátum (JSON szükséges).',
-      }),
-      { status: 400, headers: JSON_HEADERS },
-    );
+  if (parsed.status === 'too_large') {
+    return new Response(JSON.stringify(PAYLOAD_TOO_LARGE_BODY), {
+      status: 413,
+      headers: JSON_RESPONSE_HEADERS,
+    });
   }
 
-  const result = await handleContactSubmission(payload, context.env);
+  if (parsed.status !== 'ok') {
+    return new Response(JSON.stringify(INVALID_JSON_BODY), {
+      status: 400,
+      headers: JSON_RESPONSE_HEADERS,
+    });
+  }
+
+  const result = await handleContactSubmission(parsed.data, context.env);
 
   return new Response(JSON.stringify(result.body), {
     status: result.status,
-    headers: JSON_HEADERS,
+    headers: JSON_RESPONSE_HEADERS,
   });
 };
 
-export const onRequestGet: PagesFunction<ContactEnv> = async () => {
-  return new Response(
-    JSON.stringify({
-      ok: false,
-      code: 'BAD_REQUEST',
-      message: 'Ez a végpont kizárólag POST kéréseket fogad.',
-    }),
-    { status: 405, headers: { ...JSON_HEADERS, Allow: 'POST' } },
-  );
+export const onRequest: PagesFunction<ContactEnv> = async () => {
+  return new Response(JSON.stringify(METHOD_NOT_ALLOWED_BODY), {
+    status: 405,
+    headers: { ...JSON_RESPONSE_HEADERS, Allow: 'POST' },
+  });
 };

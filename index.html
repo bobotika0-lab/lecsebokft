@@ -4,10 +4,16 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f2f0e9" />
+    <meta name="robots" content="index, follow" />
     <meta
       name="description"
       content="Lecsebo Kft. – építőipari kivitelezés Kisbéren. Házépítés, generálkivitelezés, felújítás, melléképületek, kerítésépítés, térkövezés és homlokzati hőszigetelés."
     />
+    <link rel="canonical" href="https://lecsebo-kft.vercel.app/" />
+
+    <!-- Open Graph -->
+    <meta property="og:url" content="https://lecsebo-kft.vercel.app/" />
+    <meta property="og:site_name" content="Lecsebo Kft." />
     <meta property="og:title" content="Lecsebo Kft. — Építünk arra, ami fontos." />
     <meta
       property="og:description"
@@ -15,7 +21,36 @@
     />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="hu_HU" />
-    <title>Lecsebo Kft. — Építőipari kivitelezés</title>
+    <meta
+      property="og:image"
+      content="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&h=630&q=85"
+    />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Lecsebo Kft. — Modern családi ház letisztult építészeti részletekkel"
+    />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Lecsebo Kft. — Építünk arra, ami fontos." />
+    <meta
+      name="twitter:description"
+      content="Átgondolt építőipari megoldások az első egyeztetéstől a kész munkáig Kisbéren és környékén."
+    />
+    <meta
+      name="twitter:image"
+      content="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&h=630&q=85"
+    />
+    <meta
+      name="twitter:image:alt"
+      content="Lecsebo Kft. — Modern családi ház letisztult építészeti részletekkel"
+    />
+
+    <title>Lecsebo Kft. — Építőipari kivitelezés Kisbéren</title>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -23,6 +58,95 @@
       rel="stylesheet"
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "HomeAndConstructionBusiness",
+        "name": "Lecsebo Kft.",
+        "url": "https://lecsebo-kft.vercel.app/",
+        "email": "lecsebokft@gmail.com",
+        "image": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&h=630&q=85",
+        "description": "Építőipari kivitelezés Kisbéren: házépítés és generálkivitelezés, házfelújítás és bővítés, melléképületek és előtetők, kerítésépítés, térkövezés és homlokzati hőszigetelés.",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "Deák Ferenc utca 40.",
+          "addressLocality": "Kisbér",
+          "postalCode": "2870",
+          "addressRegion": "Komárom-Esztergom",
+          "addressCountry": "HU"
+        },
+        "areaServed": [
+          {
+            "@type": "City",
+            "name": "Kisbér"
+          },
+          {
+            "@type": "AdministrativeArea",
+            "name": "Komárom-Esztergom vármegye"
+          },
+          {
+            "@type": "Country",
+            "name": "Magyarország"
+          }
+        ],
+        "hasOfferCatalog": {
+          "@type": "OfferCatalog",
+          "name": "Építőipari szolgáltatások",
+          "itemListElement": [
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Házépítés és generálkivitelezés",
+                "description": "Új otthonok és összetettebb építési munkák koordinált megvalósítása."
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Házfelújítás és bővítés",
+                "description": "Meglévő terek korszerűsítése, átalakítása és új funkciókkal bővítése."
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Melléképületek és előtetők",
+                "description": "Hasznos kültéri terek, melléképületek és előtetők kivitelezése."
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Kerítésépítés",
+                "description": "Az ingatlan karakteréhez illő, funkcionális kerítések és határolók."
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Térkövezés",
+                "description": "Rendezett járdák, kocsibeállók és praktikus kültéri burkolatok."
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Homlokzati hőszigetelés",
+                "description": "Homlokzati szigetelés és egyéb épületbefejező munkálatok."
+              }
+            }
+          ]
+        }
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

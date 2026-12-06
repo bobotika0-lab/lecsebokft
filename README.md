@@ -1,42 +1,92 @@
 # Lecsebo Kft. – Company Website
 
-Production website for **Lecsebo Kft.** (Kisbér, Hungary), built on the provided editorial architectural frontend template.
+Production website for **Lecsebo Kft.** (`2870 Kisbér, Deák Ferenc utca 40.`), live at **[https://lecsebo-kft.vercel.app](https://lecsebo-kft.vercel.app)**.
 
 ## Tech Stack
 
-- **Frontend:** React 19 + Vite 6 + TypeScript
+- **Frontend:** React 19 + Vite 6 + TypeScript (vendor-split build chunks for React, Framer Motion, and Lucide icons)
 - **Styling:** Tailwind CSS v4
 - **Animations:** Framer Motion
 - **Icons:** Lucide React
-- **Contact Form Email:** Resend (`api/contact.ts` on Vercel, `functions/api/contact.ts` on Cloudflare Pages)
-- **Hosting & Serverless API:** Vercel (Vite + Vercel Functions) & Cloudflare Pages + Pages Functions
+- **Contact Form Email:** Resend (`api/contact.ts` on Vercel, `functions/api/contact.ts` on Cloudflare Pages, with 16 KB body limit, header sanitization, honeypot spam protection, and HTML + plain-text email templates)
+- **Hosting & Serverless API:** Vercel (primary production host) with full Cloudflare Pages + Pages Functions compatibility
 
 ## Project Structure
 
 ```text
 ├── api/
-│   └── contact.ts           # Vercel Serverless Function (POST /api/contact)
+│   └── contact.ts             # Vercel Serverless Function (POST /api/contact)
 ├── functions/
-│   ├── api/contact.ts       # Cloudflare Pages Function (POST /api/contact)
-│   └── tsconfig.json        # Strict Worker types (@cloudflare/workers-types)
+│   ├── api/contact.ts         # Cloudflare Pages Function (POST /api/contact)
+│   └── tsconfig.json          # Strict Worker types (@cloudflare/workers-types)
 ├── public/
-│   ├── _headers             # Security & asset cache headers for Cloudflare Pages
-│   ├── favicon.svg
-│   └── robots.txt
+│   ├── _headers               # Security & asset cache headers for Cloudflare Pages
+│   ├── favicon.svg            # Brand mark SVG icon
+│   ├── robots.txt             # Crawler directives & sitemap reference
+│   ├── site.webmanifest       # Web app manifest (name, theme, icon)
+│   └── sitemap.xml            # XML sitemap for search engines
 ├── shared/
-│   ├── contact.ts           # Shared form types & client/server validation
-│   └── contact-handler.ts   # Resend email delivery & branded HTML templates
+│   ├── contact.ts             # Shared form types & client/server validation
+│   └── contact-handler.ts     # Body-limit reader, Resend delivery & HTML/text templates
 ├── src/
-│   ├── components/          # Modular sections (Navbar, Hero, Intro, Services, Statement, Process, Contact, Footer, LegalModal)
-│   ├── config/company.ts    # Centralized company details, services, process steps & photo URLs
+│   ├── components/            # Navbar, Hero, Intro, Services, PriceCalculator, Statement, Process, Contact, Footer, LegalModal
+│   ├── config/
+│   │   ├── company.ts         # Company details, siteUrl, services, process steps & photo URLs
+│   │   └── pricing.ts         # m² price calculator base Ft/m² ranges & labor-only multiplier
 │   ├── App.tsx
-│   ├── index.css            # Tailwind v4 @theme palette & typography
+│   ├── index.css              # Tailwind v4 @theme palette & typography
 │   └── main.tsx
-├── .dev.vars.example        # Template for local Resend secrets (`.env.local` or `.dev.vars`)
-├── vercel.json              # Vercel build, output, and security/cache header configuration
-├── vite.config.ts           # Vite config + local /api/contact dev mirror
-└── wrangler.toml            # Cloudflare Pages configuration
+├── index.html                 # Canonical, Open Graph, Twitter Card & Schema.org JSON-LD
+├── .dev.vars.example          # Template for local Resend secrets (`.env.local` or `.dev.vars`)
+├── vercel.json                # Vercel build, security/HSTS headers, cache headers & safe SPA rewrite
+├── vite.config.ts             # Vite config, vendor manualChunks & local /api/contact dev mirror
+└── wrangler.toml              # Cloudflare Pages configuration
 ```
+
+---
+
+## Production Launch Checklist (For Lecsebo Kft.)
+
+Use this checklist before sharing the site publicly with clients or connecting a custom `.hu` domain:
+
+### 1. Enter Real Ft/m² Prices (`src/config/pricing.ts`)
+The interactive **Árkalkulátor** (`#kalkulator`) uses a single **1× standard** price base (no finish tiers) modulated only by **Anyaggal együtt (1.0×)** vs. **Csak munkadíj**. All sample figures live in one file:
+- Open [`src/config/pricing.ts`](src/config/pricing.ts).
+- Update `minUnitPrice` and `maxUnitPrice` (Ft/m², material + labor) for each of the 6 entries in `PRICING_SERVICES` (`hazepites`, `felujitas`, `mellekepulet`, `kerites`, `terkovezes`, `szigeteles`).
+- Adjust `LABOR_ONLY_MULTIPLIER` (currently `0.55` = 55% of full price for labor-only quotes) to match real workshop pricing.
+- Optionally refine `defaultArea`, `minArea`, `maxArea`, `step`, and the 4 `presets` per service.
+
+### 2. Add Verified Company Info & Real Project Photos (`src/config/company.ts`)
+- Open [`src/config/company.ts`](src/config/company.ts) and confirm `email` (`lecsebokft@gmail.com`) and `address` (`2870 Kisbér, Deák Ferenc utca 40.`).
+- Fill in optional fields once ready: `phone`, `taxNumber`, `registrationNumber`, and `registryCourt`. Empty fields stay hidden; populated fields automatically appear in the Contact section and the Impresszum modal.
+- Replace stock architectural photos with Lecsebo Kft.'s real completed work:
+  1. Place optimized JPG/WebP photos in `public/images/` (e.g., `hero.jpg`, `statement.jpg`, and a `1200×630` `og-cover.jpg`).
+  2. Update `COMPANY.media.heroImage` and `COMPANY.media.statementImage` in `src/config/company.ts`.
+  3. Update `og:image`, `twitter:image`, and the JSON-LD `"image"` URL in `index.html` to point to `https://<your-domain>/images/og-cover.jpg`.
+
+### 3. Activate Live Contact Form Emails (Vercel + Resend)
+Until `RESEND_API_KEY` is configured, `/api/contact` safely returns HTTP `503` and shows a direct `mailto:lecsebokft@gmail.com` fallback button.
+1. Create a free account at [resend.com](https://resend.com) and generate an API key under **API Keys**.
+2. In **Vercel Dashboard → Project Settings → Environment Variables**, add:
+   - `RESEND_API_KEY` *(Secret, Production + Preview)* — your `re_...` key.
+   - `CONTACT_TO_EMAIL` *(optional)* — defaults to `lecsebokft@gmail.com`.
+   - `CONTACT_FROM_EMAIL` *(optional)* — defaults to `Lecsebo Kft. Weboldal <onboarding@resend.dev>`.
+   - `SEND_AUTO_REPLY` *(optional)* — leave `"false"` while using `onboarding@resend.dev`; set to `"true"` **only after** verifying your own domain in Resend so visitors also receive an automatic Hungarian confirmation email.
+3. Trigger a fresh Vercel deployment so the environment variables take effect, then send one real test inquiry from `#kapcsolat` and confirm it arrives in `lecsebokft@gmail.com`.
+
+> **Important Resend note:** With the default `onboarding@resend.dev` sender, Resend only delivers to the email address that owns your Resend account. Once your custom `.hu` domain is verified in Resend (SPF + DKIM DNS records), set `CONTACT_FROM_EMAIL` to e.g. `Lecsebo Kft. <ajanlat@lecsebo.hu>`.
+
+### 4. Connect a Custom `.hu` Domain & Update Canonical URLs
+1. Add your domain (e.g. `lecsebo.hu` / `www.lecsebo.hu`) under **Vercel Dashboard → Project Settings → Domains** and configure the DNS records at your registrar.
+2. Verify the same domain in **Resend → Domains** (SPF/DKIM records) and update `CONTACT_FROM_EMAIL` in Vercel.
+3. Replace `https://lecsebo-kft.vercel.app` with your final `https://...` domain in **all 4 files**:
+   - `src/config/company.ts` → `COMPANY.siteUrl`
+   - `index.html` → `<link rel="canonical">`, `og:url`, and JSON-LD `"url"`
+   - `public/sitemap.xml` → `<loc>`
+   - `public/robots.txt` → `Sitemap:`
+4. Register the domain in **Google Search Console**, submit `/sitemap.xml`, and verify social link previews (Facebook Sharing Debugger / Messenger) and HSTS/security headers.
+
+---
 
 ## Local Development
 
@@ -45,12 +95,12 @@ Production website for **Lecsebo Kft.** (Kisbér, Hungary), built on the provide
    npm install
    ```
 
-2. Create a `.env.local` (for Vercel / Vite) or `.dev.vars` (for Wrangler / Vite) file from `.dev.vars.example` and add your Resend API key:
+2. Create `.env.local` (for Vercel / Vite) or `.dev.vars` (for Wrangler / Vite) from `.dev.vars.example` and add your Resend API key:
    ```bash
    cp .dev.vars.example .env.local
    ```
 
-3. Start the Vite dev server (includes a local `/api/contact` middleware reading `.env.local` and `.dev.vars`):
+3. Start the Vite dev server (includes a local `/api/contact` middleware reading `.env.local` and `.dev.vars` with the same 16 KB body limit and headers as production):
    ```bash
    npm run dev
    ```
@@ -66,13 +116,9 @@ Production website for **Lecsebo Kft.** (Kisbér, Hungary), built on the provide
 
 ### Option A: Git-connected deployment (recommended)
 1. Push this repository to GitHub.
-2. In the **Vercel Dashboard → Add New… → Project**, import the GitHub repository.
-   - `vercel.json` automatically configures **Framework Preset** (`vite`), **Build Command** (`npm run build`), **Output Directory** (`dist`), security/cache headers, and the serverless function at `api/contact.ts` (`POST /api/contact`).
-3. Under **Project Settings → Environment Variables**, add:
-   - `RESEND_API_KEY` *(Secret)* — your Resend API key from [resend.com/api-keys](https://resend.com/api-keys)
-   - `CONTACT_TO_EMAIL` *(optional)* — defaults to `lecsebokft@gmail.com`
-   - `CONTACT_FROM_EMAIL` *(optional)* — defaults to `Lecsebo Kft. Weboldal <onboarding@resend.dev>`. Once your custom domain is verified in Resend, set e.g. `Lecsebo Kft. <ajanlat@lecsebo.hu>`.
-   - `SEND_AUTO_REPLY` *(optional)* — set to `"true"` after verifying your custom domain in Resend to also email a Hungarian confirmation receipt to the visitor.
+2. In **Vercel Dashboard → Add New… → Project**, import the GitHub repository.
+   - `vercel.json` automatically configures **Framework Preset** (`vite`), **Build Command** (`npm run build`), **Output Directory** (`dist`), security/HSTS/cache headers, a safe SPA rewrite (excluding `/api/*`, `/assets/*`, `/images/*`, and root SEO/manifest files), and the serverless function at `api/contact.ts` (`POST /api/contact`).
+3. Add `RESEND_API_KEY` (and optional `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL`, `SEND_AUTO_REPLY`) under **Project Settings → Environment Variables**.
 
 ### Option B: Direct CLI deployment via Vercel CLI
 ```bash
@@ -82,23 +128,16 @@ vercel env add RESEND_API_KEY production
 npm run vercel:deploy
 ```
 
-Or deploy a temporary live preview without an account:
-```bash
-vercel deploy --temporary
-```
-
 ## Deploying to Cloudflare Pages
 
-### Option A: Git-connected deployment (recommended)
+Cloudflare Pages compatibility is preserved via `functions/api/contact.ts`, `public/_headers`, and `wrangler.toml`.
+
+### Option A: Git-connected deployment
 1. Push this repository to GitHub or GitLab.
-2. In the **Cloudflare Dashboard → Workers & Pages → Create → Pages → Connect to Git**:
+2. In **Cloudflare Dashboard → Workers & Pages → Create → Pages → Connect to Git**:
    - **Build command:** `npm run build`
    - **Build output directory:** `dist`
-3. Under **Settings → Environment variables**, add:
-   - `RESEND_API_KEY` *(Secret)* — your Resend API key from [resend.com/api-keys](https://resend.com/api-keys)
-   - `CONTACT_TO_EMAIL` *(optional)* — defaults to `lecsebokft@gmail.com`
-   - `CONTACT_FROM_EMAIL` *(optional)* — defaults to `Lecsebo Kft. Weboldal <onboarding@resend.dev>`. Once your custom domain is verified in Resend, set e.g. `Lecsebo Kft. <ajanlat@lecsebo.hu>`.
-   - `SEND_AUTO_REPLY` *(optional)* — set to `"true"` after verifying your custom domain in Resend to also email a Hungarian confirmation receipt to the visitor.
+3. Add `RESEND_API_KEY` (and optional `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL`, `SEND_AUTO_REPLY`) under **Settings → Environment variables**.
 
 ### Option B: Direct CLI deployment via Wrangler
 ```bash
@@ -107,10 +146,3 @@ npx wrangler pages project create lecsebo-kft --production-branch=main
 npx wrangler pages secret put RESEND_API_KEY --project-name=lecsebo-kft
 npm run cf:deploy
 ```
-
-## Before Going Live
-
-1. **Company details (`src/config/company.ts`)**: Verify `email`, `address`, and optionally fill in `phone`, `taxNumber`, `registrationNumber`, and `registryCourt` (they automatically appear in the Contact section & Impresszum modal once populated).
-2. **Project photography (`src/config/company.ts`)**: Place Lecsebo Kft.'s own photos in `public/images/` and update `COMPANY.media.heroImage` and `COMPANY.media.statementImage`.
-3. **Custom domain in Resend**: Verify your domain in Resend (SPF/DKIM DNS records in Cloudflare DNS) so inquiries send from your own domain rather than `onboarding@resend.dev`.
-4. **Open Graph URL**: Add `<meta property="og:url" content="https://yourdomain.hu/" />` and a custom `og:image` in `index.html` once the final domain is live.

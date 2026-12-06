@@ -96,6 +96,32 @@
   transform: scale(1.08);
 }
 
+.arch-range:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 5px;
+}
+
+.arch-range:focus-visible::-webkit-slider-thumb {
+  background-color: var(--color-accent);
+  transform: scale(1.08);
+}
+
+.arch-range:focus-visible::-moz-range-thumb {
+  background-color: var(--color-accent);
+  transform: scale(1.08);
+}
+
+.no-spinner::-webkit-inner-spin-button,
+.no-spinner::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.no-spinner {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
 @media (min-width: 640px) {
   .arch-container {
     width: min(1240px, calc(100% - 48px));

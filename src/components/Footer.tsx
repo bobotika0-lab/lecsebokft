@@ -1,6 +1,6 @@
 import { ArrowUp } from 'lucide-react';
 import { COMPANY } from '../config/company';
-import { BrandMark } from './BrandMark';
+import { BrandMark, scrollToPageTop } from './BrandMark';
 import type { LegalDocType } from './LegalModal';
 
 interface FooterProps {
@@ -16,15 +16,16 @@ export function Footer({ onOpenLegal }: FooterProps) {
         <div className="flex flex-wrap items-center justify-between gap-6 pb-8">
           <BrandMark variant="dark" ariaLabel="Vissza a tetejére" />
 
-          <p className="ml-auto text-right text-[11px] leading-[1.7] text-white/45 sm:ml-0 sm:text-left">
+          <p className="ml-auto text-right text-[11px] leading-[1.7] text-white/70 sm:ml-0 sm:text-left">
             {COMPANY.tagline}
             <br />
             {COMPANY.city} · {COMPANY.country}
           </p>
 
-          <a
-            href="#top"
-            className="group inline-flex w-full items-center justify-between gap-2 border-t border-white/12 pt-4 text-[9px] font-bold uppercase tracking-[0.16em] text-white/68 transition-colors hover:text-accent-soft sm:w-auto sm:justify-start sm:border-t-0 sm:pt-0"
+          <button
+            type="button"
+            onClick={scrollToPageTop}
+            className="group inline-flex min-h-[38px] w-full cursor-pointer items-center justify-between gap-2 border-t border-white/14 pt-4 pb-2 text-[9px] font-bold uppercase tracking-[0.16em] text-white/80 transition-colors hover:text-accent-soft sm:w-auto sm:justify-start sm:border-t-0 sm:py-2"
           >
             <span>VISSZA A TETEJÉRE</span>
             <ArrowUp
@@ -32,10 +33,10 @@ export function Footer({ onOpenLegal }: FooterProps) {
               strokeWidth={1.8}
               aria-hidden="true"
             />
-          </a>
+          </button>
         </div>
 
-        <div className="flex flex-col gap-3 border-t border-white/12 pt-5 text-[9px] font-bold uppercase tracking-[0.14em] text-white/38 md:flex-row md:items-center md:justify-between">
+        <div className="flex flex-col gap-3 border-t border-white/14 pt-5 text-[9px] font-bold uppercase tracking-[0.14em] text-white/65 md:flex-row md:items-center md:justify-between">
           <span>
             © {year} {COMPANY.brandUpper} {COMPANY.legalSuffix} MINDEN JOG
             FENNTARTVA.
@@ -45,18 +46,18 @@ export function Footer({ onOpenLegal }: FooterProps) {
             <button
               type="button"
               onClick={() => onOpenLegal('imprint')}
-              className="cursor-pointer uppercase tracking-[0.14em] text-white/55 transition-colors hover:text-accent-soft"
+              className="cursor-pointer py-1 uppercase tracking-[0.14em] text-white/75 transition-colors hover:text-accent-soft"
             >
               Impresszum
             </button>
             <button
               type="button"
               onClick={() => onOpenLegal('privacy')}
-              className="cursor-pointer uppercase tracking-[0.14em] text-white/55 transition-colors hover:text-accent-soft"
+              className="cursor-pointer py-1 uppercase tracking-[0.14em] text-white/75 transition-colors hover:text-accent-soft"
             >
               Adatkezelés
             </button>
-            <span className="hidden text-white/30 lg:inline">
+            <span className="hidden text-white/60 lg:inline">
               GONDOSAN MEGTERVEZVE. PONTOSAN KIVITELEZVE.
             </span>
           </div>

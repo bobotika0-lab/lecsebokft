@@ -17,20 +17,21 @@ export function Hero() {
   return (
     <section
       ref={sectionRef}
-      className="relative flex min-h-[620px] h-[min(760px,calc(100svh-102px))] md:h-[min(760px,calc(100svh-118px))] flex-col justify-between overflow-hidden bg-[#555b53] text-white"
+      className="relative flex min-h-[600px] sm:min-h-[min(760px,calc(100svh-102px))] md:min-h-[min(760px,calc(100svh-118px))] flex-col justify-between overflow-hidden bg-[#555b53] text-white"
     >
       <motion.div
         style={{ y: imageY, scale: imageScale }}
-        initial={{ scale: 1.07, opacity: 0.82 }}
-        animate={{ scale: 1.02, opacity: 1 }}
-        transition={{ duration: 1.35, ease: ARCHITECTURAL_EASE }}
-        className="pointer-events-none absolute inset-0"
+        className="pointer-events-none absolute inset-0 will-change-transform"
       >
-        <img
+        <motion.img
           src={COMPANY.media.heroImage}
           alt={COMPANY.media.heroAlt}
-          className="h-full w-full object-cover object-[58%_54%] md:object-[center_54%]"
+          initial={{ opacity: 0.82 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 1.15, ease: ARCHITECTURAL_EASE }}
+          decoding="async"
           fetchPriority="high"
+          className="h-full w-full object-cover object-[58%_54%] md:object-[center_54%]"
         />
       </motion.div>
 
@@ -58,7 +59,7 @@ export function Hero() {
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.85, delay: 0.18, ease: ARCHITECTURAL_EASE }}
-          className="max-w-[780px] font-display text-[clamp(3.25rem,8.4vw,7.25rem)] font-medium leading-[0.98] tracking-[-0.045em]"
+          className="max-w-[780px] font-display text-[clamp(2.65rem,8.4vw,7.25rem)] font-medium leading-[0.98] tracking-[-0.045em]"
         >
           Építünk arra,
           <br />
@@ -69,7 +70,7 @@ export function Hero() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.28, ease: ARCHITECTURAL_EASE }}
-          className="mt-6 max-w-[470px] text-[14px] leading-[1.82] text-white/78 sm:mt-7 sm:text-[15px]"
+          className="mt-6 max-w-[470px] text-[14px] leading-[1.82] text-white/84 sm:mt-7 sm:text-[15px]"
         >
           Otthonok, terek és részletek, amelyek hosszú távra készülnek.
           Generálkivitelezés és építőipari munkák átgondoltan, egy kézben.
@@ -111,11 +112,11 @@ export function Hero() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.9, delay: 0.52 }}
-        className="arch-container relative z-10 flex items-center justify-between pb-6 text-[9px] font-bold uppercase tracking-[0.18em] text-white/60 sm:pb-7"
+        className="arch-container relative z-10 flex items-center justify-between gap-4 pb-6 text-[9px] font-bold uppercase tracking-[0.18em] text-white/72 sm:pb-7"
       >
         <span>TERVEZÉSTŐL A MEGVALÓSÍTÁSIG</span>
 
-        <div className="flex items-center gap-8">
+        <div className="flex shrink-0 items-center gap-8">
           <a
             href="#rolunk"
             className="group inline-flex items-center gap-2.5 transition-colors hover:text-white"
@@ -127,8 +128,11 @@ export function Hero() {
               aria-hidden="true"
             />
           </a>
-          <span className="hidden font-display text-[11px] font-medium tracking-[0.1em] text-white md:inline">
-            01 <span className="px-1.5 text-accent-soft">/</span> 04
+          <span
+            aria-hidden="true"
+            className="hidden font-display text-[11px] font-medium tracking-[0.1em] text-white md:inline"
+          >
+            01 <span className="px-1.5 text-accent-soft">/</span> 05
           </span>
         </div>
       </motion.div>

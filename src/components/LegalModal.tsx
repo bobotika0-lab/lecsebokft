@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { COMPANY } from '../config/company';
@@ -12,18 +12,56 @@ interface LegalModalProps {
 }
 
 export function LegalModal({ docType, onClose }: LegalModalProps) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
   useEffect(() => {
     if (!docType) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
-    };
+
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
+    const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+
+    const focusFrame = window.requestAnimationFrame(() => {
+      closeButtonRef.current?.focus();
+    });
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onCloseRef.current();
+        return;
+      }
+
+      if (event.key === 'Tab' && dialogRef.current) {
+        const focusable = dialogRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        );
+        if (focusable.length === 0) return;
+
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
     window.addEventListener('keydown', onKeyDown);
     return () => {
-      document.body.style.overflow = '';
+      window.cancelAnimationFrame(focusFrame);
+      document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', onKeyDown);
+      previousFocusRef.current?.focus();
     };
-  }, [docType, onClose]);
+  }, [docType]);
 
   return (
     <AnimatePresence>
@@ -37,9 +75,11 @@ export function LegalModal({ docType, onClose }: LegalModalProps) {
           role="dialog"
           aria-modal="true"
           aria-labelledby="legal-modal-title"
+          aria-describedby="legal-modal-content"
           className="fixed inset-0 z-50 flex items-center justify-center bg-dark/75 p-4 backdrop-blur-xs sm:p-6"
         >
           <motion.div
+            ref={dialogRef}
             initial={{ opacity: 0, y: 18, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.98 }}
@@ -63,17 +103,21 @@ export function LegalModal({ docType, onClose }: LegalModalProps) {
               </div>
 
               <button
+                ref={closeButtonRef}
                 type="button"
                 onClick={onClose}
                 aria-label="Ablak bezárása"
                 className="grid h-10 w-10 shrink-0 cursor-pointer place-items-center border border-ink/16 text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white"
               >
-                <X className="h-4 w-4" strokeWidth={1.75} />
+                <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               </button>
             </div>
 
             {docType === 'privacy' ? (
-              <div className="mt-6 space-y-4 text-[13px] leading-[1.8] text-ink-secondary">
+              <div
+                id="legal-modal-content"
+                className="mt-6 space-y-4 text-[13px] leading-[1.8] text-ink-secondary"
+              >
                 <section>
                   <h3 className="font-display text-[15px] font-semibold text-ink">
                     1. Adatkezelő adatai
@@ -82,6 +126,14 @@ export function LegalModal({ docType, onClose }: LegalModalProps) {
                     Név: <strong>{COMPANY.legalName}</strong>
                     <br />
                     Székhely: {COMPANY.address}
+                    <br />
+                    Weboldal:{' '}
+                    <a
+                      href={COMPANY.siteUrl}
+                      className="text-accent underline-offset-4 hover:underline"
+                    >
+                      {COMPANY.siteUrl}
+                    </a>
                     <br />
                     E-mail:{' '}
                     <a
@@ -130,11 +182,11 @@ export function LegalModal({ docType, onClose }: LegalModalProps) {
                     4. Adatfeldolgozók
                   </h3>
                   <p className="mt-1">
-                    A weboldal tárhelyszolgáltatója a {COMPANY.hostingProvider}.
-                    Az űrlapon beküldött üzenetek e-mailes továbbítását a Resend
-                    (Plus Five Five, Inc.) technikai levélküldő szolgáltatás
-                    végzi. A weboldal nem használ marketing- vagy
-                    nyomkövető sütiket.
+                    A weboldal tárhelyszolgáltatója a {COMPANY.hostingProvider} (
+                    {COMPANY.hostingAddress}). Az űrlapon beküldött üzenetek
+                    e-mailes továbbítását a Resend (Plus Five Five, Inc.)
+                    technikai levélküldő szolgáltatás végzi. A weboldal nem
+                    használ marketing- vagy nyomkövető sütiket.
                   </p>
                 </section>
 
@@ -143,7 +195,7 @@ export function LegalModal({ docType, onClose }: LegalModalProps) {
                     5. Érintetti jogok
                   </h3>
                   <p className="mt-1">
-                    Ön bármikor kérheti személyes adataihoz való hozzáférést,
+                    Ön bármikor kérheti a személyes adataihoz való hozzáférést,
                     azok helyesbítését, törlését vagy kezelésének korlátozását a{' '}
                     <a
                       href={`mailto:${COMPANY.email}`}
@@ -157,7 +209,10 @@ export function LegalModal({ docType, onClose }: LegalModalProps) {
                 </section>
               </div>
             ) : (
-              <div className="mt-6 space-y-4 text-[13px] leading-[1.8] text-ink-secondary">
+              <div
+                id="legal-modal-content"
+                className="mt-6 space-y-4 text-[13px] leading-[1.8] text-ink-secondary"
+              >
                 <section>
                   <h3 className="font-display text-[15px] font-semibold text-ink">
                     Szolgáltató adatai
@@ -168,6 +223,16 @@ export function LegalModal({ docType, onClose }: LegalModalProps) {
 
                     <dt className="font-semibold text-ink">Székhely</dt>
                     <dd>{COMPANY.address}</dd>
+
+                    <dt className="font-semibold text-ink">Weboldal</dt>
+                    <dd>
+                      <a
+                        href={COMPANY.siteUrl}
+                        className="break-all text-accent underline-offset-4 hover:underline"
+                      >
+                        {COMPANY.siteUrl}
+                      </a>
+                    </dd>
 
                     <dt className="font-semibold text-ink">Kapcsolat (e-mail)</dt>
                     <dd>
@@ -220,7 +285,7 @@ export function LegalModal({ docType, onClose }: LegalModalProps) {
                   <p className="mt-1">
                     {COMPANY.hostingProvider}
                     <br />
-                    101 Townsend St, San Francisco, CA 94107, USA
+                    {COMPANY.hostingAddress}
                   </p>
                 </section>
               </div>

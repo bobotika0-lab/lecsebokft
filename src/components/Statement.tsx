@@ -20,12 +20,13 @@ export function Statement() {
     >
       <motion.div
         style={{ y: imageY }}
-        className="pointer-events-none absolute -inset-y-12 inset-x-0"
+        className="pointer-events-none absolute -inset-y-12 inset-x-0 will-change-transform"
       >
         <img
           src={COMPANY.media.statementImage}
           alt={COMPANY.media.statementAlt}
           loading="lazy"
+          decoding="async"
           className="h-full w-full object-cover object-[58%_54%] saturate-[0.72] md:object-[center_54%]"
         />
       </motion.div>
@@ -40,12 +41,12 @@ export function Statement() {
       />
 
       <div className="arch-container relative z-10">
-        <Reveal>
+        <Reveal amount={0.05} duration={0.45} y={14}>
           <Eyebrow tone="light" className="mb-6">
             A JÓ MUNKA ALAPJA
           </Eyebrow>
 
-          <h2 className="font-display text-[clamp(2.6rem,6vw,4.85rem)] font-medium leading-[1.05] tracking-[-0.045em]">
+          <h2 className="font-display text-[clamp(2.2rem,6vw,4.85rem)] font-medium leading-[1.05] tracking-[-0.045em]">
             Rend a folyamatban.
             <br />
             <em className="editorial-em text-accent-soft">
@@ -53,14 +54,14 @@ export function Statement() {
             </em>
           </h2>
 
-          <p className="mt-6 mb-7 max-w-[420px] text-[14px] leading-[1.85] text-white/75 sm:text-[15px]">
+          <p className="mt-6 mb-7 max-w-[420px] text-[14px] leading-[1.85] text-white/84 sm:text-[15px]">
             Minden projekt más. A közös pont az, hogy először megértjük a
             feladatot, aztán a megfelelő megoldást keressük hozzá.
           </p>
 
           <a
             href="#folyamat"
-            className="group inline-flex items-center gap-3 text-[12px] font-semibold text-white/90 transition-colors hover:text-white"
+            className="group inline-flex items-center gap-3 text-[12px] font-semibold text-white/92 transition-colors hover:text-white"
           >
             <span>Ismerd meg a folyamatot</span>
             <ArrowUpRight
@@ -72,7 +73,10 @@ export function Statement() {
         </Reveal>
       </div>
 
-      <span className="pointer-events-none absolute right-5 bottom-6 z-10 text-[9px] font-bold uppercase tracking-[0.18em] text-white/55 sm:right-8 sm:bottom-7">
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute right-5 bottom-6 z-10 text-[9px] font-bold uppercase tracking-[0.18em] text-white/70 sm:right-8 sm:bottom-7"
+      >
         {COMPANY.brandUpper} {COMPANY.legalSuffix} · {COMPANY.city.toUpperCase()}
       </span>
     </section>

@@ -10,7 +10,7 @@ export function Process() {
         <div className="grid grid-cols-1 gap-12 md:grid-cols-[0.92fr_1.08fr] md:gap-14 lg:gap-[100px]">
           <Reveal className="md:sticky md:top-28 md:self-start">
             <Eyebrow className="mb-5">HOGYAN DOLGOZUNK</Eyebrow>
-            <h2 className="font-display text-[clamp(2.4rem,4.7vw,3.9rem)] font-medium leading-[1.08] tracking-[-0.045em] text-ink">
+            <h2 className="font-display text-[clamp(2.15rem,4.7vw,3.9rem)] font-medium leading-[1.08] tracking-[-0.045em] text-ink">
               Átlátható út
               <br />
               <em className="editorial-em text-accent">
@@ -18,7 +18,7 @@ export function Process() {
               </em>
             </h2>
 
-            <p className="mt-6 mb-8 max-w-[385px] text-[14px] leading-[1.88] text-ink-secondary/90">
+            <p className="mt-6 mb-8 max-w-[385px] text-[14px] leading-[1.88] text-ink-secondary">
               A jó kezdéshez nem kell kész tervcsomag. Elég, ha elmondod, min
               szeretnél változtatni — a részleteket közösen pontosítjuk.
             </p>
@@ -58,7 +58,7 @@ export function Process() {
                   <h3 className="-mt-0.5 font-display text-[17px] font-semibold tracking-[-0.03em] text-ink sm:text-[18px]">
                     {step.title}
                   </h3>
-                  <p className="mt-2 max-w-[400px] text-[13px] leading-[1.75] text-ink-secondary/85">
+                  <p className="mt-2 max-w-[400px] text-[13px] leading-[1.75] text-ink-secondary">
                     {step.description}
                   </p>
                 </div>

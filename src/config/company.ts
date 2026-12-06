@@ -45,6 +45,7 @@ export interface CompanyConfig {
   country: string;
   address: string;
   email: string;
+  siteUrl: string;
   /**
    * Optional verified phone number — leave empty until confirmed.
    * When populated (e.g. '+36 30 123 4567'), it appears automatically in the contact section & legal modal.
@@ -57,6 +58,7 @@ export interface CompanyConfig {
   registrationNumber: string;
   registryCourt: string;
   hostingProvider: string;
+  hostingAddress: string;
   /**
    * Replace with Lecsebo Kft.'s own approved project photography placed in `/public/images/...`.
    */
@@ -77,11 +79,13 @@ export const COMPANY: CompanyConfig = {
   country: 'Magyarország',
   address: '2870 Kisbér, Deák Ferenc utca 40.',
   email: 'lecsebokft@gmail.com',
+  siteUrl: 'https://lecsebo-kft.vercel.app',
   phone: '',
   taxNumber: '',
   registrationNumber: '',
   registryCourt: '',
-  hostingProvider: 'Cloudflare, Inc. (Cloudflare Pages)',
+  hostingProvider: 'Vercel Inc.',
+  hostingAddress: '440 N Barranca Ave #4133, Covina, CA 91723, USA',
   media: {
     heroImage:
       'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=2400&q=88',
@@ -93,9 +97,9 @@ export const COMPANY: CompanyConfig = {
 };
 
 export const NAV_LINKS = [
+  { href: '#rolunk', id: 'rolunk', label: 'Rólunk' },
   { href: '#szolgaltatasok', id: 'szolgaltatasok', label: 'Szolgáltatások' },
   { href: '#kalkulator', id: 'kalkulator', label: 'Árkalkulátor' },
-  { href: '#rolunk', id: 'rolunk', label: 'Rólunk' },
   { href: '#folyamat', id: 'folyamat', label: 'Hogyan dolgozunk' },
 ] as const;
 
@@ -222,7 +226,7 @@ export const SERVICES: readonly ServiceItem[] = [
     fullTitle: 'Homlokzati hőszigetelés',
     formOption: 'Homlokzati hőszigetelés',
     summary:
-      'Homlokzati szigetelés és egyéb épületbefejező munkálatok.',
+      'Homlokzati hőszigetelés és kapcsolódó épületbefejező munkálatok.',
     details:
       'Energiatakarékos homlokzati hőszigetelő rendszerek szakszerű kivitelezése, hálózása, nemesvakolása és esztétikus külső megújítása.',
     highlights: [
@@ -245,19 +249,19 @@ export const PROCESS_STEPS: readonly ProcessStepItem[] = [
     number: '02',
     title: 'Pontosítjuk a feladatot',
     description:
-      'Egyeztetjük a szükséges munkákat, a műszaki tartalmat és a következő lépéseket.',
+      'Egyeztetjük a szükséges munkafázisokat, a műszaki tartalmat és a következő lépéseket.',
   },
   {
     number: '03',
     title: 'Előkészítjük a kivitelezést',
     description:
-      'A megbeszélt részletek alapján áttekintjük az ütemezést és az ajánlatot.',
+      'A megbeszélt részletek alapján összeállítjuk az árajánlatot és egyeztetjük az ütemezést.',
   },
   {
     number: '04',
     title: 'Megvalósítjuk a munkát',
     description:
-      'A jóváhagyott feladat szerint indulhat a kivitelezés és az egyeztetett átadás.',
+      'A jóváhagyott tervek és ütemezés szerint elvégezzük a kivitelezést, majd egyeztetve átadjuk a kész munkát.',
     isFinal: true,
   },
 ];

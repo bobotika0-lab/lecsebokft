@@ -1,12 +1,18 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { IncomingMessage } from 'node:http';
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import {
   handleContactSubmission,
+  INVALID_JSON_BODY,
+  JSON_RESPONSE_HEADERS,
+  MAX_CONTACT_BODY_BYTES,
+  METHOD_NOT_ALLOWED_BODY,
+  PAYLOAD_TOO_LARGE_BODY,
   type ContactEnv,
+  type ReadJsonBodyResult,
 } from './shared/contact-handler';
 
 function parseDevVars(filePath: string): Record<string, string> {
@@ -33,19 +39,90 @@ function parseDevVars(filePath: string): Record<string, string> {
   return vars;
 }
 
-function readJsonBody(req: IncomingMessage): Promise<unknown> {
-  return new Promise((resolve, reject) => {
+function sendJsonResponse(
+  res: ServerResponse,
+  statusCode: number,
+  body: unknown,
+  extraHeaders?: Record<string, string>,
+): void {
+  res.statusCode = statusCode;
+  for (const [key, value] of Object.entries(JSON_RESPONSE_HEADERS)) {
+    res.setHeader(key, value);
+  }
+  if (extraHeaders) {
+    for (const [key, value] of Object.entries(extraHeaders)) {
+      res.setHeader(key, value);
+    }
+  }
+  res.end(JSON.stringify(body));
+}
+
+function readNodeJsonBodyWithLimit(
+  req: IncomingMessage,
+  maxBytes: number = MAX_CONTACT_BODY_BYTES,
+): Promise<ReadJsonBodyResult> {
+  return new Promise((resolve) => {
+    const contentLengthHeader = req.headers['content-length'];
+    if (typeof contentLengthHeader === 'string') {
+      const declaredLength = Number(contentLengthHeader);
+      if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
+        req.resume();
+        resolve({ status: 'too_large' });
+        return;
+      }
+    }
+
     const chunks: Buffer[] = [];
-    req.on('data', (chunk: Buffer) => chunks.push(chunk));
-    req.on('end', () => {
-      try {
-        const raw = Buffer.concat(chunks).toString('utf-8');
-        resolve(raw ? JSON.parse(raw) : {});
-      } catch (err) {
-        reject(err);
+    let totalBytes = 0;
+    let tooLarge = false;
+    let settled = false;
+
+    const finish = (result: ReadJsonBodyResult) => {
+      if (settled) return;
+      settled = true;
+      resolve(result);
+    };
+
+    req.on('data', (chunk: Buffer | string) => {
+      const buf = typeof chunk === 'string' ? Buffer.from(chunk, 'utf-8') : chunk;
+      totalBytes += buf.byteLength;
+
+      if (totalBytes > maxBytes) {
+        tooLarge = true;
+        chunks.length = 0;
+        if (totalBytes > maxBytes * 4) {
+          req.pause();
+          finish({ status: 'too_large' });
+        }
+        return;
+      }
+
+      if (!tooLarge) {
+        chunks.push(buf);
       }
     });
-    req.on('error', reject);
+
+    req.on('end', () => {
+      if (tooLarge) {
+        finish({ status: 'too_large' });
+        return;
+      }
+      if (totalBytes === 0) {
+        finish({ status: 'invalid_json' });
+        return;
+      }
+      try {
+        const raw = Buffer.concat(chunks, totalBytes).toString('utf-8');
+        const data: unknown = JSON.parse(raw);
+        finish({ status: 'ok', data });
+      } catch {
+        finish({ status: 'invalid_json' });
+      }
+    });
+
+    req.on('error', () => {
+      finish({ status: 'invalid_json' });
+    });
   });
 }
 
@@ -65,16 +142,26 @@ function localContactApiPlugin(): Plugin {
         }
 
         if (req.method !== 'POST') {
-          res.statusCode = 405;
-          res.setHeader('Content-Type', 'application/json; charset=utf-8');
-          res.setHeader('Allow', 'POST');
-          res.end(
-            JSON.stringify({
-              ok: false,
-              code: 'BAD_REQUEST',
-              message: 'Ez a végpont kizárólag POST kéréseket fogad.',
-            }),
-          );
+          sendJsonResponse(res, 405, METHOD_NOT_ALLOWED_BODY, {
+            Allow: 'POST',
+          });
+          return;
+        }
+
+        const parsed = await readNodeJsonBodyWithLimit(
+          req,
+          MAX_CONTACT_BODY_BYTES,
+        );
+
+        if (parsed.status === 'too_large') {
+          sendJsonResponse(res, 413, PAYLOAD_TOO_LARGE_BODY, {
+            Connection: 'close',
+          });
+          return;
+        }
+
+        if (parsed.status !== 'ok') {
+          sendJsonResponse(res, 400, INVALID_JSON_BODY);
           return;
         }
 
@@ -92,24 +179,8 @@ function localContactApiPlugin(): Plugin {
             localEnv.SEND_AUTO_REPLY ?? process.env.SEND_AUTO_REPLY,
         };
 
-        try {
-          const payload = await readJsonBody(req);
-          const result = await handleContactSubmission(payload, env);
-          res.statusCode = result.status;
-          res.setHeader('Content-Type', 'application/json; charset=utf-8');
-          res.setHeader('Cache-Control', 'no-store');
-          res.end(JSON.stringify(result.body));
-        } catch {
-          res.statusCode = 400;
-          res.setHeader('Content-Type', 'application/json; charset=utf-8');
-          res.end(
-            JSON.stringify({
-              ok: false,
-              code: 'BAD_REQUEST',
-              message: 'Hibás kérésformátum (JSON szükséges).',
-            }),
-          );
-        }
+        const result = await handleContactSubmission(parsed.data, env);
+        sendJsonResponse(res, result.status, result.body);
       });
     },
   };
@@ -120,5 +191,33 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: false,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          const normalizedId = id.replace(/\\/g, '/');
+          if (!normalizedId.includes('/node_modules/')) {
+            return undefined;
+          }
+          if (
+            normalizedId.includes('/node_modules/react/') ||
+            normalizedId.includes('/node_modules/react-dom/') ||
+            normalizedId.includes('/node_modules/scheduler/')
+          ) {
+            return 'vendor-react';
+          }
+          if (
+            normalizedId.includes('/node_modules/framer-motion/') ||
+            normalizedId.includes('/node_modules/motion-dom/') ||
+            normalizedId.includes('/node_modules/motion-utils/')
+          ) {
+            return 'vendor-motion';
+          }
+          if (normalizedId.includes('/node_modules/lucide-react/')) {
+            return 'vendor-icons';
+          }
+          return undefined;
+        },
+      },
+    },
   },
 });
